@@ -13,8 +13,10 @@ its source. Built for the *Ground Truth* hackathon on the You.com API.
 - [x] Deterministic risk tagger; each tag stores the terms that triggered it
 - [x] **Verifier agent**: merges syndicated copies into events, rates sources by tier, corroborates via You.com, quotes a receipt for every source
 - [x] **Market Signals & Hedging desk**: public proxies, regime breaks, action window, hedge candidates per ALERT
-- [ ] Sector/Ratings · Contagion mapper · Morning brief
-- [ ] OpenCrawl board as the inter-agent bus
+- [x] **Covenant & Collateral Rights desk**: contract triggers and an action checklist per exposed position
+- [x] Morning brief (`scripts/brief.py`), replay dashboard (`scripts/dashboard.py`) and LLM executive summaries (`scripts/summarize.py`)
+- [x] Agent team bus: local SQLite, with an optional OpenCrawl board mirror
+- [ ] Sector/Ratings · Contagion mapper
 
 ## Setup
 ```bash
@@ -115,7 +117,7 @@ already in each candidate event (same counterparty, within 2 days):
 | cosine | decision |
 |---|---|
 | >= 0.94 (`YOUFIN_EMBED_HIGH`) | same event |
-| 0.87 to 0.94 (`YOUFIN_EMBED_LOW`) | ask llama3.1 `same_event` (replay: title + description only) |
+| 0.87 to 0.94 (`YOUFIN_EMBED_LOW`) | ask the local model (`YOUFIN_LLM_MODEL`, default `qwen3:8b`) `same_event` (replay: title + description only) |
 | < 0.87 | different, unless the old tag/title rule merges (it keeps precedence) |
 
 Signals below severity 3 never open an event or reach the LLM, but join one at cos >= 0.94. If Ollama or the
